@@ -128,8 +128,19 @@ export default function GestorEnviosFull() {
         } else { return val; }
       }
     }
-    return 'Operador_X'; 
+    return 'Operador_X';
   };
+
+  // Só quem tem a permissão "full:manage" (cargo Coordenador/Admin) pode escolher
+  // motorista/veículo e despachar o envio — operadores comuns só bipam.
+  const podeGerenciarEnvio = (() => {
+    try {
+      const permissoes: string[] = JSON.parse(localStorage.getItem('wms_permissoes') || '[]');
+      return permissoes.includes('full:manage');
+    } catch {
+      return false;
+    }
+  })();
 
   const [inboundData, setInboundData] = useState<any | null>(null);
   const [skus, setSkus] = useState<InboundSKU[]>([]);
@@ -951,9 +962,14 @@ export default function GestorEnviosFull() {
                       </div>
 
                       {(inb.status === 'PENDENTE' || inb.status === 'EM_PROCESSO') && (<button onClick={() => abrirEnvioCompleto(inb)} className="w-full py-2.5 bg-[var(--bg-main)] border border-[var(--border-color)] text-[var(--text-main)] font-bold rounded-lg hover:bg-[var(--border-color)] shadow-sm transition">Continuar Bipagem</button>)}
-                      {inb.status === 'CONCLUIDO' && (
+                      {inb.status === 'CONCLUIDO' && podeGerenciarEnvio && (
                         <div className="flex gap-2">
                            <button onClick={() => setModalCoord({ isOpen: true, inboundId: inb.id, acao: 'ENVIAR', nomePallet: inb.nomePallet })} className="flex-[3] py-2.5 bg-amber-500/100 text-white font-bold rounded-lg hover:bg-yellow-600 shadow-md flex items-center justify-center gap-2 transition"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"/></svg> ENVIAR</button>
+                        </div>
+                      )}
+                      {inb.status === 'CONCLUIDO' && !podeGerenciarEnvio && (
+                        <div className="w-full py-2.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-600 text-center uppercase">
+                          Aguardando despacho do coordenador
                         </div>
                       )}
                       {inb.status === 'ENVIADO' && (<button onClick={() => abrirEnvioCompleto(inb)} className="w-full py-2.5 bg-[var(--bg-panel)] border border-[var(--border-color)] text-[var(--text-muted)] font-bold rounded-lg hover:bg-[var(--bg-main)] shadow-sm transition flex items-center justify-center gap-1 text-[11px] uppercase">VER DETALHES DO ENVIO</button>)}
@@ -1020,7 +1036,13 @@ export default function GestorEnviosFull() {
                   </div>
                 </div>
 
-                {todosSkusConcluidosNaTela && inboundData.status !== 'ENVIADO' && (
+                {todosSkusConcluidosNaTela && inboundData.status !== 'ENVIADO' && !podeGerenciarEnvio && (
+                  <div className="bg-amber-500/10 border-b border-amber-500/30 p-4 text-center text-xs font-bold text-amber-600 uppercase">
+                    Bipagem concluída — aguardando o coordenador selecionar motorista/veículo e despachar
+                  </div>
+                )}
+
+                {todosSkusConcluidosNaTela && inboundData.status !== 'ENVIADO' && podeGerenciarEnvio && (
                   <div className="bg-[var(--bg-panel)] p-4 border-b border-[var(--border-color)] shadow-sm flex flex-col md:flex-row gap-4 items-end">
                      <div className="flex-1 w-full">
                         <label className="block text-[10px] font-bold text-[var(--text-muted)] uppercase mb-1.5">Motorista da Carga</label>
