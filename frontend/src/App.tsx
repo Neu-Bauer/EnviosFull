@@ -74,7 +74,7 @@ function LayoutComum({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen w-full bg-[var(--bg-main)] text-[var(--text-main)] antialiased">
-      <header className="h-14 flex items-center justify-between px-4 md:px-6 bg-[var(--header-bg)] border-b border-[var(--header-border)] backdrop-blur-xl">
+      <header className="sticky top-0 z-50 h-14 flex items-center justify-between px-4 md:px-6 bg-[var(--header-bg)] border-b border-[var(--header-border)] backdrop-blur-xl">
         <span className="flex items-center gap-2 font-bold text-sm uppercase tracking-wide text-[var(--text-main)]">
           <img src="/logo.png" alt="" className="h-6 w-6" />
           Gestor de Envios Full
