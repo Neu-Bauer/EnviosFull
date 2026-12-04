@@ -1,0 +1,150 @@
+import { useState, useEffect } from 'react';
+import api from '../services/api.js';
+import { useTheme } from '../contexts/themeContext.js';
+import { useToast } from '../contexts/toastContext.js';
+
+interface Cargo { id: number; nome: string; }
+interface Usuario { id: number; username: string; cargoId: number | null; }
+
+const TEMAS: { valor: 'ocean' | 'midnight' | 'coffee'; label: string; swatch: string }[] = [
+  { valor: 'ocean', label: 'Claro', swatch: '#F6F8FC' },
+  { valor: 'midnight', label: 'Escuro', swatch: '#0f172a' },
+  { valor: 'coffee', label: 'Coffee', swatch: '#3E2723' },
+];
+
+export default function ConfigModal({ onClose }: { onClose: () => void }) {
+  const { theme, setTheme } = useTheme();
+  const toast = useToast();
+
+  const [aba, setAba] = useState<'aparencia' | 'usuarios'>('aparencia');
+
+  const [cargos, setCargos] = useState<Cargo[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [carregando, setCarregando] = useState(false);
+
+  const [novoUsername, setNovoUsername] = useState('');
+  const [novaSenha, setNovaSenha] = useState('');
+  const [novoCargoId, setNovoCargoId] = useState('');
+  const [salvando, setSalvando] = useState(false);
+
+  const carregarUsuarios = async () => {
+    setCarregando(true);
+    try {
+      const { data } = await api.get('/cargos');
+      setCargos(data.cargos || []);
+      setUsuarios(data.usuarios || []);
+      if (!novoCargoId && data.cargos?.[0]) setNovoCargoId(String(data.cargos[0].id));
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || 'Erro ao carregar usuários.');
+    } finally {
+      setCarregando(false);
+    }
+  };
+
+  useEffect(() => {
+    if (aba === 'usuarios') carregarUsuarios();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aba]);
+
+  const handleCriarUsuario = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!novoUsername.trim() || !novaSenha.trim()) return toast.error('Informe usuário e senha.');
+    setSalvando(true);
+    try {
+      await api.post('/usuarios', { username: novoUsername.trim(), senha: novaSenha, cargoId: novoCargoId || null });
+      toast.success('Usuário criado com sucesso!');
+      setNovoUsername(''); setNovaSenha('');
+      await carregarUsuarios();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || 'Erro ao criar usuário.');
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  const handleExcluirUsuario = async (id: number, username: string) => {
+    const confirmado = await toast.confirm(`Remover o usuário "${username}"?`);
+    if (!confirmado) return;
+    try {
+      await api.delete(`/usuarios/${id}`);
+      toast.success('Usuário removido.');
+      await carregarUsuarios();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || 'Erro ao remover usuário.');
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[200] w-screen h-screen flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+      <div className="bg-[var(--bg-panel)] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
+        <div className="bg-[var(--bg-main)] p-4 border-b border-[var(--border-color)] flex justify-between items-center">
+          <h3 className="font-bold text-[var(--text-main)]">Configurações</h3>
+          <button onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text-main)]">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div className="flex border-b border-[var(--border-color)]">
+          <button
+            onClick={() => setAba('aparencia')}
+            className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wide ${aba === 'aparencia' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-[var(--text-muted)]'}`}
+          >
+            Aparência
+          </button>
+          <button
+            onClick={() => setAba('usuarios')}
+            className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wide ${aba === 'usuarios' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-[var(--text-muted)]'}`}
+          >
+            Usuários
+          </button>
+        </div>
+
+        <div className="p-5 overflow-y-auto flex-1">
+          {aba === 'aparencia' && (
+            <div className="grid grid-cols-3 gap-3">
+              {TEMAS.map((t) => (
+                <button
+                  key={t.valor}
+                  onClick={() => setTheme(t.valor)}
+                  className={`flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition ${theme === t.valor ? 'border-blue-600' : 'border-[var(--border-color)]'}`}
+                >
+                  <span className="w-10 h-10 rounded-full border border-black/10" style={{ background: t.swatch }} />
+                  <span className="text-xs font-bold text-[var(--text-main)]">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {aba === 'usuarios' && (
+            <div className="flex flex-col gap-4">
+              <form onSubmit={handleCriarUsuario} className="flex flex-col gap-2 bg-[var(--bg-main)] p-3 rounded-xl border border-[var(--border-color)]">
+                <input type="text" value={novoUsername} onChange={(e) => setNovoUsername(e.target.value)} placeholder="Usuário" className="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500" />
+                <input type="password" autoComplete="new-password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} placeholder="Senha" className="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500" />
+                <select value={novoCargoId} onChange={(e) => setNovoCargoId(e.target.value)} className="w-full border rounded-lg p-2.5 text-sm bg-[var(--bg-panel)] focus:ring-2 focus:ring-blue-500">
+                  {cargos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
+                <button type="submit" disabled={salvando} className="w-full bg-blue-600 text-white font-bold py-2.5 rounded-lg hover:bg-blue-700 disabled:opacity-60 text-sm">
+                  {salvando ? 'Salvando…' : 'Adicionar usuário'}
+                </button>
+              </form>
+
+              <div className="flex flex-col gap-2">
+                {carregando && <p className="text-sm text-[var(--text-muted)] text-center py-2">Carregando…</p>}
+                {!carregando && usuarios.length === 0 && <p className="text-sm text-[var(--text-muted)] text-center py-2">Nenhum usuário cadastrado ainda.</p>}
+                {usuarios.map((u) => (
+                  <div key={u.id} className="flex items-center justify-between border border-[var(--border-color)] rounded-lg p-2.5">
+                    <div>
+                      <p className="font-bold text-sm text-[var(--text-main)]">{u.username}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{cargos.find((c) => c.id === u.cargoId)?.nome || 'Sem cargo'}</p>
+                    </div>
+                    <button onClick={() => handleExcluirUsuario(u.id, u.username)} className="text-xs font-bold text-red-600 hover:underline">Remover</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
