@@ -18,6 +18,15 @@ export default function ConfigModal({ onClose }: { onClose: () => void }) {
 
   const [aba, setAba] = useState<'aparencia' | 'usuarios'>('aparencia');
 
+  const podeGerenciarUsuarios = (() => {
+    try {
+      const permissoes: string[] = JSON.parse(localStorage.getItem('wms_permissoes') || '[]');
+      return permissoes.includes('acessos:usuarios');
+    } catch {
+      return false;
+    }
+  })();
+
   const [cargos, setCargos] = useState<Cargo[]>([]);
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [carregando, setCarregando] = useState(false);
@@ -43,7 +52,7 @@ export default function ConfigModal({ onClose }: { onClose: () => void }) {
   };
 
   useEffect(() => {
-    if (aba === 'usuarios') carregarUsuarios();
+    if (aba === 'usuarios' && podeGerenciarUsuarios) carregarUsuarios();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aba]);
 
@@ -92,12 +101,14 @@ export default function ConfigModal({ onClose }: { onClose: () => void }) {
           >
             Aparência
           </button>
-          <button
-            onClick={() => setAba('usuarios')}
-            className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wide ${aba === 'usuarios' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-[var(--text-muted)]'}`}
-          >
-            Usuários
-          </button>
+          {podeGerenciarUsuarios && (
+            <button
+              onClick={() => setAba('usuarios')}
+              className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wide ${aba === 'usuarios' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-[var(--text-muted)]'}`}
+            >
+              Usuários
+            </button>
+          )}
         </div>
 
         <div className="p-5 overflow-y-auto flex-1">
@@ -116,7 +127,7 @@ export default function ConfigModal({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
-          {aba === 'usuarios' && (
+          {aba === 'usuarios' && podeGerenciarUsuarios && (
             <div className="flex flex-col gap-4">
               <form onSubmit={handleCriarUsuario} className="flex flex-col gap-2 bg-[var(--bg-main)] p-3 rounded-xl border border-[var(--border-color)]">
                 <input type="text" value={novoUsername} onChange={(e) => setNovoUsername(e.target.value)} placeholder="Usuário" className="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500" />

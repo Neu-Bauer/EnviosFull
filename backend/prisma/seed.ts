@@ -20,7 +20,7 @@ const prisma = new PrismaClient({ datasources: { db: { url: urlComBypass() } } }
 const TENANT_NOME = process.env.SEED_TENANT_NOME || 'Pro4ce'
 const TENANT_SLUG = process.env.SEED_TENANT_SLUG || 'pro4ce'
 
-const PERMISSOES_ADMIN = ['full:view', 'full:manage']
+const PERMISSOES_ADMIN = ['full:view', 'full:manage', 'acessos:usuarios']
 
 async function main() {
   const tenant = await prisma.tenant.upsert({
