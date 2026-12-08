@@ -857,8 +857,12 @@ export default function GestorEnviosFull() {
               
               <h3 className="font-bold text-[var(--text-main)] text-xs uppercase tracking-wider mb-3 mt-2">Gerenciamento de Ativos</h3>
               <div className="grid grid-cols-2 gap-3 mb-4 items-start">
-                <button onClick={() => setShowModalMotorista(true)} className="w-full bg-[var(--bg-panel)] border border-blue-500 text-blue-600 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-blue-500/10 transition"><span className="text-lg leading-none">+</span> Motorista</button>
-                <button onClick={() => setShowModalVeiculo(true)} className="w-full bg-[var(--bg-panel)] border border-blue-500 text-blue-600 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-blue-500/10 transition"><span className="text-lg leading-none">+</span> Veículo</button>
+                {podeGerenciarEnvio && (
+                  <>
+                    <button onClick={() => setShowModalMotorista(true)} className="w-full bg-[var(--bg-panel)] border border-blue-500 text-blue-600 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-blue-500/10 transition"><span className="text-lg leading-none">+</span> Motorista</button>
+                    <button onClick={() => setShowModalVeiculo(true)} className="w-full bg-[var(--bg-panel)] border border-blue-500 text-blue-600 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-blue-500/10 transition"><span className="text-lg leading-none">+</span> Veículo</button>
+                  </>
+                )}
                 <button onClick={() => { setShowModalMascaras(true); setMascaraView(mascaraToken ? 'lista' : 'senha'); if (mascaraToken) carregarMascarasLista(mascaraToken); }} className="w-full col-span-2 bg-[var(--bg-panel)] border border-amber-500 text-amber-600 font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 hover:bg-amber-500/10 transition">🔒 Máscaras de SKU</button>
               </div>
               
