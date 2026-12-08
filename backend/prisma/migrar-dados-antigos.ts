@@ -18,7 +18,7 @@ if (!OLD_DATABASE_URL) throw new Error('OLD_DATABASE_URL não definida')
 if (!OLD_TENANT_ID) throw new Error('OLD_TENANT_ID não definida')
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL não definida')
 
-const origem = new PgClient({ connectionString: urlComBypass(OLD_DATABASE_URL) })
+const origem = new PgClient({ connectionString: urlComBypass(OLD_DATABASE_URL), ssl: true })
 const destino = new PrismaClient({ datasources: { db: { url: urlComBypass(process.env.DATABASE_URL) } } })
 
 async function main() {
