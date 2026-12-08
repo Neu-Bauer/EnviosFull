@@ -1173,7 +1173,7 @@ export default function GestorEnviosFull() {
                         </button>
                       )}
 
-                      {!taBloqueado && inboundData?.status !== 'ENVIADO' && (
+                      {!taBloqueado && inboundData?.status !== 'ENVIADO' && podeGerenciarEnvio && (
                         <button
                           onClick={() => handleToggleBloqueio(item)}
                           title={item.bloqueado ? 'Voltar a incluir nesta carga' : 'Marcar como fora desta carga (foi em outra)'}
